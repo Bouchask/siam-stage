@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIEM AI Dashboard - Advanced</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151a30;
+            --bg-card: #1a1f3a;
+            --accent-blue: #00d4ff;
+            --accent-purple: #b84fff;
+            --accent-danger: #ff4757;
+            --accent-success: #2ed573;
+            --text-primary: #ffffff;
+            --text-muted: #8b92b0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #0f1428 50%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-100px) translateX(50px); }
+            50% { transform: translateY(-200px) translateX(-50px); }
+            75% { transform: translateY(-100px) translateX(100px); }
+        }
+
+        /* Header with gradient and glassmorphism */
+        .header-section {
+            position: relative;
+            padding: 3rem 0 2rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo-shield {
+            font-size: 4rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 1rem 0;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(0, 212, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.3);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-header-custom {
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header-custom h5 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .status-badge.connected {
+            background: linear-gradient(135deg, rgba(46, 213, 115, 0.2), rgba(46, 213, 115, 0.1));
+            border: 1px solid var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .status-badge.loading {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1));
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .status-badge.error {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 71, 87, 0.1));
+            border: 1px solid var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        /* Table */
+        .table-custom {
+            margin: 0;
+        }
+
+        .table-custom thead {
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-custom thead th {
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            border: none;
+        }
+
+        .table-custom tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+
+        .table-custom tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.01);
+        }
+
+        .table-custom tbody td {
+            padding: 1.25rem 1.5rem;
+            vertical-align: middle;
+            border: none;
+        }
+
+        /* Badges */
+        .classification-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .badge-danger {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 71, 87, 0.1));
+            border: 1px solid var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, rgba(46, 213, 115, 0.2), rgba(46, 213, 115, 0.1));
+            border: 1px solid var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .badge-secondary {
+            background: linear-gradient(135deg, rgba(139, 146, 176, 0.2), rgba(139, 146, 176, 0.1));
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 212, 255, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .table-custom thead th,
+            .table-custom tbody td {
+                padding: 1rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Filter section */
+        .filter-section {
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: rgba(0, 212, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated particles background -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container-fluid px-4 py-3">
+        <!-- Header -->
+        <div class="header-section text-center">
+            <div class="logo-shield">🛡️</div>
+            <h1 class="main-title">SIEM AI Dashboard</h1>
+            <p class="subtitle">Real-time Wazuh alerts analyzed by LLM with Advanced Intelligence</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1)); color: var(--accent-blue);">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-value" id="total-alerts">0</div>
+                <div class="stat-label">Total Alerts</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 71, 87, 0.1)); color: var(--accent-danger);">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div class="stat-value" id="true-positive">0</div>
+                <div class="stat-label">True Positive</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, rgba(46, 213, 115, 0.2), rgba(46, 213, 115, 0.1)); color: var(--accent-success);">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-value" id="false-positive">0</div>
+                <div class="stat-label">False Positive</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, rgba(184, 79, 255, 0.2), rgba(184, 79, 255, 0.1)); color: var(--accent-purple);">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="main-card">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-activity me-2"></i>Live Alert Stream</h5>
+                <div class="status-badge loading" id="status-badge">
+                    <span class="spinner"></span>
+                    <span>Connecting...</span>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="True Positive">True Positive</button>
+                <button class="filter-btn" data-filter="False Positive">False Positive</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;"><i class="bi bi-clock me-2"></i>Timestamp</th>
+                            <th style="width: 15%;"><i class="bi bi-tags me-2"></i>Classification</th>
+                            <th style="width: 25%;"><i class="bi bi-file-text me-2"></i>Description</th>
+                            <th style="width: 45%;"><i class="bi bi-cpu me-2"></i>LLM Analysis</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alerts-table-body">
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="spinner" style="width: 40px; height: 40px; border-width: 3px;"></div>
+                                <p class="mt-3" style="color: var(--text-muted);">Loading alerts from API...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-4" style="color: var(--text-muted); font-size: 0.9rem;">
+            <p>Powered by Wazuh + Kafka + Ollama LLM | Auto-refresh every 5 seconds</p>
+        </div>
+    </div>
+
+    <script>
+        // Generate animated particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // API Configuration
+        const API_URL = 'http://127.0.0.1:8000/api/alerts';
+        const STATS_URL = 'http://127.0.0.1:8000/api/stats';
+        
+        const tableBody = document.getElementById('alerts-table-body');
+        const statusBadge = document.getElementById('status-badge');
+        
+        let allAlerts = [];
+        let currentFilter = 'all';
+
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderAlerts();
+            });
+        });
+
+        function updateStats(alerts) {
+            const total = alerts.length;
+            const truePositive = alerts.filter(a => a.classification === 'True Positive').length;
+            const falsePositive = alerts.filter(a => a.classification === 'False Positive').length;
+            const accuracy = total > 0 ? Math.round((truePositive / total) * 100) : 0;
+
+            document.getElementById('total-alerts').textContent = total;
+            document.getElementById('true-positive').textContent = truePositive;
+            document.getElementById('false-positive').textContent = falsePositive;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        function getBadgeClass(classification) {
+            if (classification === 'True Positive') return 'badge-danger';
+            if (classification === 'False Positive') return 'badge-success';
+            return 'badge-secondary';
+        }
+
+        function getIcon(classification) {
+            if (classification === 'True Positive') {
+                return '<i class="bi bi-shield-fill-exclamation"></i>';
+            }
+            if (classification === 'False Positive') {
+                return '<i class="bi bi-shield-fill-check"></i>';
+            }
+            return '<i class="bi bi-question-circle-fill"></i>';
+        }
+
+        function renderAlerts() {
+            const filtered = currentFilter === 'all' 
+                ? allAlerts 
+                : allAlerts.filter(a => a.classification === currentFilter);
+
+            tableBody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+                            <p style="color: var(--text-muted);">No alerts found matching filter: <strong>${currentFilter}</strong></p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach((alert, index) => {
+                const row = document.createElement('tr');
+                row.style.animationDelay = (index * 0.05) + 's';
+                
+                const classificationBadge = `
+                    <span class="classification-badge ${getBadgeClass(alert.classification)}">
+                        ${getIcon(alert.classification)}
+                        ${alert.classification || 'N/A'}
+                    </span>
+                `;
+                
+                const timestamp = alert.timestamp 
+                    ? new Date(alert.timestamp).toLocaleString('en-US', {
+                        month: 'short',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    })
+                    : 'N/A';
+
+                row.innerHTML = `
+                    <td style="color: var(--text-muted);">${timestamp}</td>
+                    <td>${classificationBadge}</td>
+                    <td>${alert.description || 'N/A'}</td>
+                    <td style="color: var(--text-muted);">${alert.reason || 'N/A'}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        async function fetchAlerts() {
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`API error! status: ${response.status}`);
+                }
+                
+                allAlerts = await response.json();
+                
+                statusBadge.innerHTML = `
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Connected (${allAlerts.length} alerts)</span>
+                `;
+                statusBadge.className = 'status-badge connected';
+
+                updateStats(allAlerts);
+                renderAlerts();
+
+            } catch (error) {
+                console.error('Failed to fetch alerts:', error);
+                statusBadge.innerHTML = `
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>API Error</span>
+                `;
+                statusBadge.className = 'status-badge error';
+                
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <div class="empty-state-icon" style="color: var(--accent-danger);">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+                            <p style="color: var(--accent-danger);"><strong>Failed to load data from API</strong></p>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                                Is the API server (api.py) running on port 8000?
+                            </p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchAlerts();
+            setInterval(fetchAlerts, 5000);
+        });
+    </script>
+</body>
+</html>

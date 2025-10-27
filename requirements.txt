@@ -1,0 +1,6 @@
+kafka-python
+uvicorn
+fastapi
+pydantic
+ollama
+flask
